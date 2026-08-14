@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { HelmetProvider } from "react-helmet-async";
 import { Suspense, lazy } from "react";
+import { ErrorBoundary } from "./components/vr/ErrorBoundary";
 import Home from "./pages/vr/Home";
 
 const Capabilities = lazy(() => import("./pages/vr/Capabilities"));
@@ -18,25 +19,26 @@ const App = () => (
   <HelmetProvider>
     <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
       <BrowserRouter>
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/capabilities" element={<Capabilities />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/industries" element={<Navigate to="/capabilities" replace />} />
-            <Route path="/process" element={<Process />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/start-a-build" element={<StartBuild />} />
-            <Route
-              path="/resources/what-is-intelligent-systems-engineering"
-              element={<IntelligentSystemsEngineering />}
-            />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminRequests />} />
-            <Route path="*" element={<NotFound />} />
-
-          </Routes>
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/capabilities" element={<Capabilities />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/industries" element={<Navigate to="/capabilities" replace />} />
+              <Route path="/process" element={<Process />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/start-a-build" element={<StartBuild />} />
+              <Route
+                path="/resources/what-is-intelligent-systems-engineering"
+                element={<IntelligentSystemsEngineering />}
+              />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminRequests />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </BrowserRouter>
     </ThemeProvider>
   </HelmetProvider>

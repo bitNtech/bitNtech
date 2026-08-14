@@ -5,6 +5,23 @@ import type { Database } from './types';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+/**
+ * These are inlined at build time. If the deploy environment is missing them,
+ * createClient() throws while this module is still evaluating, which rejects the
+ * lazy() import of every page that touches Supabase and blanks the whole app.
+ * Fall back to an unreachable origin instead: pages still render, and requests
+ * fail through each page's own error handling.
+ */
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+
+if (!isSupabaseConfigured) {
+  console.error(
+    "[supabase] Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY. " +
+      "Set them in your deployment environment and rebuild — Vite inlines these at build time, " +
+      "so adding them without a fresh build has no effect."
+  );
+}
+
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
@@ -33,9 +50,12 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+const RESOLVED_URL = SUPABASE_URL || "https://unconfigured.supabase.co";
+const RESOLVED_KEY = SUPABASE_PUBLISHABLE_KEY || "unconfigured";
+
+export const supabase = createClient<Database>(RESOLVED_URL, RESOLVED_KEY, {
   global: {
-    fetch: createSupabaseFetch(SUPABASE_PUBLISHABLE_KEY),
+    fetch: createSupabaseFetch(RESOLVED_KEY),
   },
   auth: {
     storage: typeof window !== 'undefined' ? localStorage : undefined,
